@@ -10,8 +10,8 @@ android {
         applicationId = "com.djsubterrain.pinnaclelauncher"
         minSdk = 26
         targetSdk = 36
-        versionCode = 125
-        versionName = "0.38.3"
+        versionCode = 126
+        versionName = "0.38.4"
     }
 
     buildFeatures {

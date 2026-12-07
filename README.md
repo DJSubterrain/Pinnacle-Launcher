@@ -680,3 +680,7 @@ Every addition is optional and off (or unchanged) until you turn it on.
 ## 0.38.3
 
 - **New signing key.** Builds are now signed with a key that is kept in GitHub secrets, not in the repository, and the old key file was removed. Because the signature changed, this version cannot be installed over 0.38.2 or earlier: back up your settings, uninstall, install this one, then restore.
+
+## 0.38.4
+
+- The repository is now Pinnacle-Launcher. The last two German strings that still said "Glass-Launcher" (the import-backup entry and the setup title) now say Pinnacle-Launcher. Installs over 0.38.3 as normal.

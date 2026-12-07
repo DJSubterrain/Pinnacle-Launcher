@@ -190,7 +190,7 @@
 199	Wenn Android meldet, dass die Einstellung eingeschränkt ist, nutzen Sie zuerst „App-Info öffnen“ im vorherigen Schritt.
 200	Überschneiden sich zwei Zeitpläne, gewinnt der Nachtmodus vor Arbeit und Arbeit vor Wochenende. Ein Zeitraum, der vor seinem Beginn endet, etwa 22:00 bis 06:00, läuft über Nacht.
 201	Importieren
-202	Glass-Launcher-Sicherung importieren
+202	Pinnacle-Launcher-Sicherung importieren
 203	Aus Nova-Launcher-Sicherung importieren
 204	Im Arbeitsmodus bekommen diese Apps oben in der App-Übersicht eine eigene Zeile.
 205	Endloses Wischen (nach der letzten Seite geht es beim Weiterwischen zur ersten zurück)
@@ -292,7 +292,7 @@
 304	Pille
 305	Meistgenutzte Apps in der ersten Zeile anheften
 308	Pinnacle Launcher ist Ihre Start-App
-309	Glass-Launcher-Einrichtung
+309	Pinnacle-Launcher-Einrichtung
 310	Pinnacle Launcher nutzt den Bedienungshilfendienst von Android nur, um diese Aktionen auszuführen, wenn Sie die Geste machen: den Bildschirm sperren, zuletzt verwendete Apps, das Benachrichtigungsfeld, die Schnelleinstellungen und das Ein/Aus-Menü öffnen, einen Screenshot aufnehmen und den Akkuring zeichnen. Er liest nicht, was auf Ihrem Bildschirm steht, und zeichnet nichts auf, sammelt nichts und teilt nichts.
 311	Einfache Ringe
 312	Abspielen
