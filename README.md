@@ -1,4 +1,4 @@
-# Glass Launcher
+# Pinnacle Launcher
 
 A personal Android home screen in the spirit of Nova Launcher, with a glass look, and no ads or AI.
 No third-party libraries and no network access.
@@ -58,7 +58,7 @@ Landscape, and restoring widgets beyond tap-to-choose markers.
 
 ## 0.6.0
 - Backup & restore (Settings): backup location with Browse (phone's file picker; cloud folders work if the app is installed),
-  Export now, Import a Glass Launcher backup, automatic backup (daily/weekly), Nova import, Reset (asks "Are you sure?").
+  Export now, Import a Pinnacle Launcher backup, automatic backup (daily/weekly), Nova import, Reset (asks "Are you sure?").
   Files are named Glass_Launcher_Backup_<date>_<time>.json. First run offers Import Previous Backup / New setup / Nova import.
 - Desktop grid up to 10 columns x 14 rows.
 - Drawer search opens the keyboard straight away.
@@ -80,7 +80,7 @@ Landscape, and restoring widgets beyond tap-to-choose markers.
   two finger swipe up / down, pinch in / out, two finger rotation (both ways) and the Home button. Tap one to choose its action.
 - Action picker with three tabs like Nova's: LAUNCHER (None, App drawer, Expand notifications, Expand quick settings, Recent apps,
   Screen lock, Drawer search, Assistant, Toggle notification bar, Toggle dock, Default page, Jump to page, Desktop previews,
-  Glass Launcher settings, Power menu, Take screenshot), APPS (open any app) and SHORTCUTS (any app's shortcut, e.g. a contact or a call).
+  Pinnacle Launcher settings, Power menu, Take screenshot), APPS (open any app) and SHORTCUTS (any app's shortcut, e.g. a contact or a call).
 - Swipe left / right act on the last / first page, where there is no further page. Home button acts when already on the default page.
 - Home settings: Default page (where Home returns to).
 - Importing a Nova backup now brings its gesture actions over.
@@ -122,7 +122,7 @@ Landscape, and restoring widgets beyond tap-to-choose markers.
 - Liquid-glass buttons (clear tinted body, inner glow, bright rim at opposite corners). Settings > Look & feel > Buttons chooses
   Rounded rectangle or Pill. Used for the − / + page buttons and the buttons in settings.
 - Settings tidied: Home screen, Widgets (new), Dock, App drawer, Search & hidden apps (new), Look & feel, Gestures, Backup & restore,
-  About. Titles are bold. "Make Glass Launcher my home app" is at the bottom and hidden once it is the default home app.
+  About. Titles are bold. "Make Pinnacle Launcher my home app" is at the bottom and hidden once it is the default home app.
 - Widget corners: the radius is now also applied to the widget's own background view, which is what draws the square corners on
   widgets such as Sony Digital Clock & Weather (untested on a device).
 
@@ -266,7 +266,7 @@ Every addition is optional and off (or unchanged) until you turn it on.
   installed, updated or removed), so changing a setting no longer re-reads every app's name from its package.
 
 ## 0.16.1
-- "Make Glass Launcher my home app" (shown on the main settings page until it is the default) now opens Android's own
+- "Make Pinnacle Launcher my home app" (shown on the main settings page until it is the default) now opens Android's own
   "make this your home app" question, so it takes one tap and a confirm. It falls back to the Home app settings screen if
   Android does not offer that question.
 
@@ -650,7 +650,7 @@ Every addition is optional and off (or unchanged) until you turn it on.
 
 ## 0.37.0
 
-- **Renamed Pinnacle Launcher.** New app id `com.djsubterrain.pinnaclelauncher`, so it installs beside Glass Launcher instead of over it. Move your setup across with Backup & restore (old Glass Launcher backups still import).
+- **Renamed Pinnacle Launcher.** New app id `com.djsubterrain.pinnaclelauncher`, so it installs beside Pinnacle Launcher instead of over it. Move your setup across with Backup & restore (old Pinnacle Launcher backups still import).
 - The new text from 0.36.0 (welcome guide, screen lock) is now translated into all 12 languages.
 
 ## 0.37.1
