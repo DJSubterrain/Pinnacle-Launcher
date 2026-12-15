@@ -51,7 +51,7 @@ public class HomeActivity extends Activity {
     private android.app.Dialog firstRun;
     private ResizeOverlay resizer;
     private Item resizing;
-    private static final int HOST_ID = 2026;
+    static final int HOST_ID = 2026;
 
     /** What is being dragged right now. */
     private static final class Drag {
@@ -529,6 +529,7 @@ public class HomeActivity extends Activity {
                 refreshApps();
             }
         }));
+        takePinnedWidget(getIntent());     // started afresh by PinWidgetActivity
     }
 
     /** A raised, shadowed button (it presses down when touched). */
@@ -738,6 +739,9 @@ public class HomeActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (takePinnedWidget(intent)) {
+            return;
+        }
         if (favsOpen()) {
             favTray.close();
             favArc.dismiss();
@@ -2385,6 +2389,24 @@ public class HomeActivity extends Activity {
                 Toast.makeText(this, "Android would not allow that widget.", Toast.LENGTH_SHORT).show();
             }
         }
+    }
+
+    /** A widget that another app asked us to add (see PinWidgetActivity): it is bound already, so only place it. */
+    private boolean takePinnedWidget(Intent intent) {
+        int id = intent == null ? -1 : intent.getIntExtra(PinWidgetActivity.EXTRA_PLACE_WIDGET, -1);
+        if (id < 0) {
+            return false;
+        }
+        intent.removeExtra(PinWidgetActivity.EXTRA_PLACE_WIDGET);
+        if (drawerOpen) {
+            closeDrawer(false);
+        }
+        replacing = null;
+        if (ws == null) {
+            return true;
+        }
+        ws.post(() -> placeWidget(id));
+        return true;
     }
 
     private void configureOrAdd(int id, AppWidgetProviderInfo info) {

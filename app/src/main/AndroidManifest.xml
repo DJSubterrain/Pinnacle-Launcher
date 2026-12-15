@@ -112,6 +112,18 @@
             </intent-filter>
         </activity>
 
+        <!-- another app asks the home screen to add one of its widgets (the Claude app does this) -->
+        <activity
+            android:name=".PinWidgetActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_APPWIDGET" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".WelcomeActivity"
             android:exported="true"

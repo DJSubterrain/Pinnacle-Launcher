@@ -684,3 +684,6 @@ Every addition is optional and off (or unchanged) until you turn it on.
 ## 0.38.4
 
 - The repository is now Pinnacle-Launcher. The last two German strings that still said "Glass-Launcher" (the import-backup entry and the setup title) now say Pinnacle-Launcher. Installs over 0.38.3 as normal.
+
+## 0.39.0
+- Apps that add their widget themselves (such as the Claude app's "Choose a widget" screen, which says "Your home screen will ask you to add it") now work: Pinnacle asks "Add widget" and puts it on the current page. Before, nothing was added.
