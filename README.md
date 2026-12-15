@@ -696,3 +696,6 @@ Every addition is optional and off (or unchanged) until you turn it on.
 
 ## 0.39.3
 - A widget whose app was uninstalled or reinstalled is shown as "Widget no longer available – tap to remove" instead of nothing. Before, its spot stayed invisible but still taken, so other widgets could not be put there ("No room there.").
+
+## 0.39.4
+- A new widget goes into the first free spot under what is already on the page (left to right), at the size the widget asks for. If that is too wide for the free space on the page you are on, it is made narrower (down to the widget's own smallest width) before trying another page. The size it asked for and where it went are written to the debug log.

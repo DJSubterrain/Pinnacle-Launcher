@@ -2579,11 +2579,22 @@ public class HomeActivity extends Activity {
             return;
         }
         replacing = null;
+        DebugLog.add(this, "widget " + id + ": wants " + sx + " x " + sy + " cells (min " + info.minWidth + " x "
+                + info.minHeight + " px, target " + (Build.VERSION.SDK_INT >= 31 ? info.targetCellWidth + " x "
+                + info.targetCellHeight : "-") + ", cell " + Math.round(cw) + " x " + Math.round(ch) + " px)", null);
+        // narrower is allowed on the page you are looking at, down to the widget's own smallest width
+        int minSx = Math.max(1, Math.min(sx, (int) Math.ceil(Math.max(info.minResizeWidth, 1) / cw)));
         int start = ws.nearestPage();
         int total = Math.max(ws.getPageCount(), 1);
         for (int k = 0; k <= total + 2; k++) {
             int p = (start + k) % Math.max(1, total + 3);
-            int[] f = Store.nearestFree(items, Item.HOME, p, 0, 0, sx, sy, look.cols, look.rows, null);
+            int[] f = null;
+            for (int w = sx; f == null && w >= (k == 0 ? minSx : sx); w--) {
+                f = firstFreeBelow(p, w, sy);
+                if (f != null) {
+                    it.spanX = w;
+                }
+            }
             if (f != null) {
                 it.page = p;
                 it.x = f[0];
@@ -2600,6 +2611,27 @@ public class HomeActivity extends Activity {
         DebugLog.add(this, "widget " + id + ": no free space of " + sx + " x " + sy, null);
         host.deleteAppWidgetId(id);
         Toast.makeText(this, "No room for that widget.", Toast.LENGTH_SHORT).show();
+    }
+
+    /**
+     * Where a new widget goes on a page: the first free spot under everything already there, left to right; if the
+     * space under them is full, the free spot nearest the top-left. Null if the page has no room.
+     */
+    private int[] firstFreeBelow(int page, int sx, int sy) {
+        int below = 0;
+        for (Item i : items) {
+            if (i.container == Item.HOME && i.page == page) {
+                below = Math.max(below, i.y + i.spanY);
+            }
+        }
+        for (int y = below; y + sy <= look.rows; y++) {
+            for (int x = 0; x + sx <= look.cols; x++) {
+                if (Store.fits(items, Item.HOME, page, x, y, sx, sy, look.cols, look.rows, null)) {
+                    return new int[]{x, y};
+                }
+            }
+        }
+        return Store.nearestFree(items, Item.HOME, page, 0, 0, sx, sy, look.cols, look.rows, null);
     }
 
     private void pickUpWidget(LauncherWidgetHostView v) {
