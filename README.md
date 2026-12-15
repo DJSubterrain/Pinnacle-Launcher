@@ -699,3 +699,6 @@ Every addition is optional and off (or unchanged) until you turn it on.
 
 ## 0.39.4
 - A new widget goes into the first free spot under what is already on the page (left to right), at the size the widget asks for. If that is too wide for the free space on the page you are on, it is made narrower (down to the widget's own smallest width) before trying another page. The size it asked for and where it went are written to the debug log.
+
+## 0.39.5
+- A new widget that does not say how many cells it wants gets Android's standard size for its minimum width and height (n cells = 70n - 30 dp), so it is no longer added too small on Pinnacle's larger cells.

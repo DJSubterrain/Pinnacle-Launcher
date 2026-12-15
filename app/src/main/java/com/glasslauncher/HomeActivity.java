@@ -2548,8 +2548,11 @@ public class HomeActivity extends Activity {
         float cw = (getResources().getDisplayMetrics().widthPixels) / (float) look.cols;
         float ch = (ws.getHeight() > 0 ? ws.getHeight() : getResources().getDisplayMetrics().heightPixels * 0.7f)
                 / (float) look.rows;
-        int sx = Math.max(1, (int) Math.ceil(info.minWidth / cw));
-        int sy = Math.max(1, (int) Math.ceil(info.minHeight / ch));
+        // Android's own rule for a widget's size in cells: n cells are 70n - 30 dp. Pinnacle's cells are larger
+        // than most launchers', so dividing the minimum size by the cell size here made widgets too small.
+        float dens = getResources().getDisplayMetrics().density;
+        int sx = Math.max(1, (int) Math.ceil((info.minWidth / dens + 30) / 70f));
+        int sy = Math.max(1, (int) Math.ceil((info.minHeight / dens + 30) / 70f));
         if (Build.VERSION.SDK_INT >= 31 && info.targetCellWidth > 0 && info.targetCellHeight > 0) {
             sx = info.targetCellWidth;
             sy = info.targetCellHeight;
