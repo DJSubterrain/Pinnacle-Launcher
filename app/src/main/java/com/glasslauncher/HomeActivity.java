@@ -1357,7 +1357,9 @@ public class HomeActivity extends Activity {
         if (it.isWidget()) {
             AppWidgetProviderInfo info = widgetMgr.getAppWidgetInfo(it.widgetId);
             if (info == null) {
-                return null;
+                // its app was uninstalled or reinstalled: show the spot, so it can be seen and removed (before, it
+                // was drawn as nothing and still took up its cells, so other things could not be put there)
+                return missingWidgetView(it);
             }
             // a widget keeps its view between redraws, so it does not flash blank and rebuild itself each time
             AppWidgetHostView hv = widgetViews.get(it.widgetId);
@@ -1588,6 +1590,32 @@ public class HomeActivity extends Activity {
         t.setTag(it);
         t.setClickable(true);
         t.setOnClickListener(v -> chooseWidgetFor(it));
+        t.setOnLongClickListener(v -> {
+            Bitmap snap = Bitmap.createBitmap(Math.max(1, t.getWidth()), Math.max(1, t.getHeight()), Bitmap.Config.ARGB_8888);
+            t.draw(new Canvas(snap));
+            startDrag(it, false, snap, false);
+            return true;
+        });
+        return t;
+    }
+
+    private View missingWidgetView(final Item it) {
+        final TextView t = new TextView(this);
+        t.setText("Widget no longer available\nTap to remove");
+        t.setGravity(Gravity.CENTER);
+        t.setTextColor(0xFFFFFFFF);
+        t.setTextSize(12);
+        t.setShadowLayer(3 * density, 0, density, 0xAA000000);
+        t.setPadding(Math.round(6 * density), Math.round(6 * density), Math.round(6 * density), Math.round(6 * density));
+        t.setBackground(new GlassDrawable(0xFF8E939C, 28, 16 * density, false, density));
+        t.setTag(it);
+        t.setClickable(true);
+        t.setOnClickListener(v -> new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle("Widget no longer available")
+                .setMessage("The app this widget came from was uninstalled or reinstalled, so Android removed the widget. "
+                        + "Remove its empty spot from the home screen?")
+                .setPositiveButton("Remove", (d, w) -> removeItem(it))
+                .setNegativeButton("Cancel", null).show());
         t.setOnLongClickListener(v -> {
             Bitmap snap = Bitmap.createBitmap(Math.max(1, t.getWidth()), Math.max(1, t.getHeight()), Bitmap.Config.ARGB_8888);
             t.draw(new Canvas(snap));

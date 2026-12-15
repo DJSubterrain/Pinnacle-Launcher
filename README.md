@@ -693,3 +693,6 @@ Every addition is optional and off (or unchanged) until you turn it on.
 
 ## 0.39.2
 - Widgets that an app asks the home screen to add are now bound to the launcher before they are accepted, as Android's own launcher does (asking Android's "allow" question first if needed). 0.39.1 said "Android did not give the launcher that widget" because this step was missing.
+
+## 0.39.3
+- A widget whose app was uninstalled or reinstalled is shown as "Widget no longer available – tap to remove" instead of nothing. Before, its spot stayed invisible but still taken, so other widgets could not be put there ("No room there.").
