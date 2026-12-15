@@ -38,7 +38,7 @@ public class PinWidgetActivity extends Activity {
             finish();
             return;
         }
-        final LauncherApps.PinItemRequest request = req;
+        request = req;
         AppWidgetProviderInfo info = request.getAppWidgetProviderInfo(this);
         String name = info == null ? null : info.loadLabel(getPackageManager());
         if (name == null || name.isEmpty()) {
@@ -47,15 +47,81 @@ public class PinWidgetActivity extends Activity {
         new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(Strings.tr(this, "Add widget"))
                 .setMessage(Strings.tr(this, "Add to the home screen:") + " " + name)
-                .setPositiveButton(Strings.tr(this, "Add"), (d, w) -> accept(request))
+                .setPositiveButton(Strings.tr(this, "Add"), (d, w) -> bind())
                 .setNegativeButton(Strings.tr(this, "Cancel"), null)
-                .setOnDismissListener(d -> finish())
+                .setOnDismissListener(d -> {
+                    if (pendingId < 0) {
+                        finish();             // still waiting for Android's "allow" screen: stay until it answers
+                    }
+                })
                 .show();
     }
 
-    private void accept(LauncherApps.PinItemRequest request) {
-        AppWidgetHost host = new AppWidgetHost(this, HomeActivity.HOST_ID);
+    private static final int REQ_BIND = 1;
+    private LauncherApps.PinItemRequest request;
+    private AppWidgetHost host;
+    private int pendingId = -1;
+
+    /** The launcher binds the widget to its own host first, as Android's own launcher does; accept() only tells the app the id. */
+    private void bind() {
+        AppWidgetProviderInfo info = request.getAppWidgetProviderInfo(this);
+        if (info == null || !request.isValid()) {
+            fail("pin: the request had no widget in it", null);
+            return;
+        }
+        host = new AppWidgetHost(this, HomeActivity.HOST_ID);
         int id = host.allocateAppWidgetId();
+        boolean bound;
+        try {
+            bound = AppWidgetManager.getInstance(this).bindAppWidgetIdIfAllowed(id, info.getProfile(), info.provider, null);
+        } catch (RuntimeException e) {
+            host.deleteAppWidgetId(id);
+            fail("pin: binding failed", e);
+            return;
+        }
+        if (bound) {
+            accept(id);
+            return;
+        }
+        pendingId = id;                       // ask Android for permission to bind, then accept
+        Intent i = new Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER_PROFILE, info.getProfile());
+        try {
+            startActivityForResult(i, REQ_BIND);
+        } catch (RuntimeException e) {
+            pendingId = -1;
+            host.deleteAppWidgetId(id);
+            fail("pin: could not ask Android to allow the widget", e);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int result, Intent data) {
+        super.onActivityResult(req, result, data);
+        if (req != REQ_BIND) {
+            return;
+        }
+        int id = pendingId;
+        pendingId = -1;
+        if (id < 0) {
+            finish();
+            return;
+        }
+        if (result != RESULT_OK) {
+            if (host != null) {
+                host.deleteAppWidgetId(id);
+            }
+            DebugLog.add(this, "pin: binding was not allowed", null);
+            finish();
+            return;
+        }
+        accept(id);
+        finish();
+    }
+
+    private void accept(int id) {
         Bundle extras = new Bundle();
         extras.putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
         boolean ok;
@@ -65,15 +131,19 @@ public class PinWidgetActivity extends Activity {
             ok = false;
         }
         if (!ok) {
-            DebugLog.add(this, "pin: Android refused the request", null);
             host.deleteAppWidgetId(id);
-            android.widget.Toast.makeText(this, Strings.tr(this, "Android would not allow that widget."),
-                    android.widget.Toast.LENGTH_SHORT).show();
+            fail("pin: Android refused the request", null);
             return;
         }
-        DebugLog.add(this, "pin: accepted, widget " + id, null);
+        DebugLog.add(this, "pin: bound and accepted, widget " + id, null);
         LPrefs.get(this).edit().putInt(K_PENDING, id).commit();
         startActivity(new Intent(this, HomeActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+    }
+
+    private void fail(String what, Throwable t) {
+        DebugLog.add(this, what, t);
+        android.widget.Toast.makeText(this, Strings.tr(this, "Android would not allow that widget."),
+                android.widget.Toast.LENGTH_SHORT).show();
     }
 }

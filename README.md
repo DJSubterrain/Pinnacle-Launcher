@@ -690,3 +690,6 @@ Every addition is optional and off (or unchanged) until you turn it on.
 
 ## 0.39.1
 - Widgets that an app asks the home screen to add: the launcher now remembers the accepted widget and places it as soon as the home screen is back in front, whatever order Android brings the screens back in. Each step is written to the debug log (Settings > About), and a message says why if it still cannot be placed.
+
+## 0.39.2
+- Widgets that an app asks the home screen to add are now bound to the launcher before they are accepted, as Android's own launcher does (asking Android's "allow" question first if needed). 0.39.1 said "Android did not give the launcher that widget" because this step was missing.
