@@ -702,3 +702,6 @@ Every addition is optional and off (or unchanged) until you turn it on.
 
 ## 0.39.5
 - A new widget that does not say how many cells it wants gets Android's standard size for its minimum width and height (n cells = 70n - 30 dp), so it is no longer added too small on Pinnacle's larger cells.
+
+## 0.39.6
+- New widgets get the share of the screen they ask for, whatever the grid. A widget's "4 x 1" is meant for a 5-column grid, so on a 9-column grid it now gets 7 columns instead of 4, and never less than its own minimum width and height.

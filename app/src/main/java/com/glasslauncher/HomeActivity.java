@@ -2554,9 +2554,14 @@ public class HomeActivity extends Activity {
         int sx = Math.max(1, (int) Math.ceil((info.minWidth / dens + 30) / 70f));
         int sy = Math.max(1, (int) Math.ceil((info.minHeight / dens + 30) / 70f));
         if (Build.VERSION.SDK_INT >= 31 && info.targetCellWidth > 0 && info.targetCellHeight > 0) {
-            sx = info.targetCellWidth;
-            sy = info.targetCellHeight;
+            // A widget's cells are meant for a typical grid: 5 columns, rows about 100 dp tall. Pinnacle's grid can be much
+            // finer (9 columns or more), so the wanted cells are turned into the same share of the screen here.
+            sx = Math.max(1, Math.round(info.targetCellWidth * look.cols / 5f));
+            sy = Math.max(1, Math.round(info.targetCellHeight * 100 * dens / ch));
         }
+        // never narrower or shorter than the widget's own minimum size
+        sx = Math.max(sx, (int) Math.ceil(info.minWidth / cw - 0.05f));
+        sy = Math.max(sy, (int) Math.ceil(info.minHeight / ch - 0.05f));
         sx = Math.min(sx, look.cols);
         sy = Math.min(sy, look.rows);
         Item it = new Item();
