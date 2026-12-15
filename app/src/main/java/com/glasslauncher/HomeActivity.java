@@ -529,7 +529,6 @@ public class HomeActivity extends Activity {
                 refreshApps();
             }
         }));
-        takePinnedWidget(getIntent());     // started afresh by PinWidgetActivity
     }
 
     /** A raised, shadowed button (it presses down when touched). */
@@ -723,6 +722,7 @@ public class HomeActivity extends Activity {
             }
         }
         reconfigureWall();                 // a wallpaper chosen in Android's own chooser while we were away
+        takePinnedWidget();                // a widget another app asked us to add (PinWidgetActivity)
         placeRing();                       // the accessibility switch may have been turned on or off while away
         LPrefs.Look now = LPrefs.Look.load(this);
         if (now.rev != lastRev) {
@@ -739,7 +739,7 @@ public class HomeActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (takePinnedWidget(intent)) {
+        if (takePinnedWidget()) {
             return;
         }
         if (favsOpen()) {
@@ -2392,20 +2392,26 @@ public class HomeActivity extends Activity {
     }
 
     /** A widget that another app asked us to add (see PinWidgetActivity): it is bound already, so only place it. */
-    private boolean takePinnedWidget(Intent intent) {
-        int id = intent == null ? -1 : intent.getIntExtra(PinWidgetActivity.EXTRA_PLACE_WIDGET, -1);
-        if (id < 0) {
+    private boolean takePinnedWidget() {
+        android.content.SharedPreferences p = LPrefs.get(this);
+        int id = p.getInt(PinWidgetActivity.K_PENDING, -1);
+        if (id < 0 || ws == null || look == null) {
             return false;
         }
-        intent.removeExtra(PinWidgetActivity.EXTRA_PLACE_WIDGET);
+        p.edit().remove(PinWidgetActivity.K_PENDING).commit();
+        DebugLog.add(this, "pin: placing widget " + id, null);
         if (drawerOpen) {
             closeDrawer(false);
         }
         replacing = null;
-        if (ws == null) {
-            return true;
-        }
-        ws.post(() -> placeWidget(id));
+        ws.post(() -> {
+            try {
+                placeWidget(id);
+            } catch (RuntimeException e) {
+                DebugLog.add(this, "pin: placing widget " + id + " failed", e);
+                Toast.makeText(this, "That widget could not be placed.", Toast.LENGTH_LONG).show();
+            }
+        });
         return true;
     }
 
@@ -2506,6 +2512,8 @@ public class HomeActivity extends Activity {
     private void placeWidget(int id) {
         AppWidgetProviderInfo info = widgetMgr.getAppWidgetInfo(id);
         if (info == null) {
+            DebugLog.add(this, "widget " + id + ": Android has no widget bound to it", null);
+            Toast.makeText(this, "Android did not give the launcher that widget.", Toast.LENGTH_LONG).show();
             host.deleteAppWidgetId(id);
             return;
         }
@@ -2557,9 +2565,11 @@ public class HomeActivity extends Activity {
                 restorePage = p;
                 rebuild();
                 ws.snapTo(p);
+                DebugLog.add(this, "widget " + id + ": placed on page " + (p + 1) + " at " + f[0] + "," + f[1] + ", " + sx + " x " + sy, null);
                 return;
             }
         }
+        DebugLog.add(this, "widget " + id + ": no free space of " + sx + " x " + sy, null);
         host.deleteAppWidgetId(id);
         Toast.makeText(this, "No room for that widget.", Toast.LENGTH_SHORT).show();
     }

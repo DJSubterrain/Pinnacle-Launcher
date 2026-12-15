@@ -687,3 +687,6 @@ Every addition is optional and off (or unchanged) until you turn it on.
 
 ## 0.39.0
 - Apps that add their widget themselves (such as the Claude app's "Choose a widget" screen, which says "Your home screen will ask you to add it") now work: Pinnacle asks "Add widget" and puts it on the current page. Before, nothing was added.
+
+## 0.39.1
+- Widgets that an app asks the home screen to add: the launcher now remembers the accepted widget and places it as soon as the home screen is back in front, whatever order Android brings the screens back in. Each step is written to the debug log (Settings > About), and a message says why if it still cannot be placed.

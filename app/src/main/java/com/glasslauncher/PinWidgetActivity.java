@@ -17,7 +17,8 @@ import android.os.Bundle;
  * own widget host and hands the new id to HomeActivity, which puts it on the current page.
  */
 public class PinWidgetActivity extends Activity {
-    static final String EXTRA_PLACE_WIDGET = "com.glasslauncher.PLACE_WIDGET";
+    /** The widget id that HomeActivity places the next time it comes to the front. */
+    static final String K_PENDING = "pin_pending_widget";
 
     @Override
     protected void onCreate(Bundle b) {
@@ -64,13 +65,15 @@ public class PinWidgetActivity extends Activity {
             ok = false;
         }
         if (!ok) {
+            DebugLog.add(this, "pin: Android refused the request", null);
             host.deleteAppWidgetId(id);
             android.widget.Toast.makeText(this, Strings.tr(this, "Android would not allow that widget."),
                     android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
+        DebugLog.add(this, "pin: accepted, widget " + id, null);
+        LPrefs.get(this).edit().putInt(K_PENDING, id).commit();
         startActivity(new Intent(this, HomeActivity.class)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra(EXTRA_PLACE_WIDGET, id));
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
     }
 }
